@@ -233,28 +233,31 @@ monthly = (
     .reset_index()
 )
 best_month = monthly.loc[monthly["revenue"].idxmax()]
-last_month = monthly.iloc[-1]
-prev_month = monthly.iloc[-2] if len(monthly) > 1 else None
 
 by_market = selected.groupby("Country")["Revenue"].sum().sort_values(ascending=False)
 by_category = selected.groupby("Category")["Revenue"].sum().sort_values(ascending=False)
 guest_share = selected.loc[selected["CustomerID"].isna(), "Revenue"].sum() / current["revenue"] * 100
 
 insight_bits = [
-    f"**{best_month['MonthLabel']}** was the strongest month in view with "
+    f"<strong>{best_month['MonthLabel']}</strong> was the strongest month in view with "
     f"{money(best_month['revenue'])} of revenue.",
-    f"**{by_market.index[0]}** is the largest market at "
+    f"<strong>{by_market.index[0]}</strong> is the largest market at "
     f"{by_market.iloc[0] / current['revenue'] * 100:.0f}% of revenue.",
-    f"**{by_category.index[0]}** leads the product mix at "
+    f"<strong>{by_category.index[0]}</strong> leads the product mix at "
     f"{by_category.iloc[0] / current['revenue'] * 100:.0f}%.",
 ]
-if prev_month is not None:
-    mom = change(last_month["revenue"], prev_month["revenue"])
+# a month that is still in progress would make the month-on-month line misleading
+month_end = (selected["InvoiceDate"].max() + pd.offsets.MonthEnd(0)).date()
+complete_months = monthly if end_day >= month_end else monthly.iloc[:-1]
+if len(complete_months) >= 2:
+    latest = complete_months.iloc[-1]
+    before = complete_months.iloc[-2]
+    mom = change(latest["revenue"], before["revenue"])
     if mom is not None:
         direction = "up" if mom >= 0 else "down"
         insight_bits.append(
-            f"Revenue in {last_month['MonthLabel']} was {direction} {abs(mom):.1f}% "
-            f"versus {prev_month['MonthLabel']}."
+            f"Revenue in {latest['MonthLabel']} was {direction} {abs(mom):.1f}% "
+            f"versus {before['MonthLabel']}."
         )
 if current["customers"]:
     insight_bits.append(
@@ -289,6 +292,8 @@ left, right = st.columns([3, 2])
 
 with left:
     st.subheader("Revenue trend")
+    if end_day < month_end:
+        st.caption("The last month in view is still in progress in the source data.")
     fig = go.Figure()
     fig.add_bar(
         x=monthly["MonthLabel"],
@@ -318,18 +323,25 @@ with left:
 
 with right:
     st.subheader("Market comparison")
-    market_top = by_market.head(10).iloc[::-1]
-    fig = px.bar(
-        x=market_top.values,
-        y=market_top.index,
-        orientation="h",
-        color=market_top.values,
-        color_continuous_scale=[[0, "#334155"], [1, AMBER]],
-        labels={"x": "Revenue (£)", "y": ""},
+    st.caption(
+        f"{by_market.index[0]} alone is {by_market.iloc[0] / current['revenue'] * 100:.0f}% of revenue, "
+        "so it is left out here and the other markets are shown on their own scale."
     )
-    fig.update_layout(height=380, coloraxis_showscale=False, showlegend=False)
-    fig.update_traces(hovertemplate="%{y}<br>Revenue £%{x:,.0f}<extra></extra>")
-    st.plotly_chart(fig, width="stretch")
+    market_top = by_market.drop(by_market.index[0]).head(10).iloc[::-1]
+    if market_top.empty:
+        st.info("This selection only contains one market, so there is nothing to compare.")
+    else:
+        fig = px.bar(
+            x=market_top.values,
+            y=market_top.index,
+            orientation="h",
+            color=market_top.values,
+            color_continuous_scale=[[0, "#334155"], [1, AMBER]],
+            labels={"x": "Revenue (£)", "y": ""},
+        )
+        fig.update_layout(height=380, coloraxis_showscale=False, showlegend=False)
+        fig.update_traces(hovertemplate="%{y}<br>Revenue £%{x:,.0f}<extra></extra>")
+        st.plotly_chart(fig, width="stretch")
 
 # ----------------------------------------------------------------------------
 # Chart 3: category to product drilldown
