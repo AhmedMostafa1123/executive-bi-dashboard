@@ -5,6 +5,10 @@ management view: how much we sold, where it came from, what people bought and wh
 It was built for the BIDM Section 5, Assignment 3 brief ("Build & Deploy Your Executive
 BI Dashboard").
 
+**Live interactive report:** https://ahmedmostafa1123.github.io/executive-bi-dashboard/
+
+**Run the Streamlit app:** `streamlit run app.py` after `pip install -r requirements.txt`.
+
 ## What the dashboard does
 
 Everything on the page reacts to the filters in the sidebar, so a manager can move from
@@ -89,6 +93,10 @@ The app opens on http://localhost:8501.
 ├── app.py                        # the dashboard
 ├── data/
 │   └── retail_sales_2011.csv.gz  # cleaned sales extract
+├── docs/
+│   └── index.html                # interactive Plotly report published on GitHub Pages
+├── scripts/
+│   └── prepare_data.py           # rebuilds the cleaned dataset from the raw workbook
 ├── .streamlit/
 │   └── config.toml               # custom dark theme
 ├── requirements.txt
