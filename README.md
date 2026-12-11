@@ -5,9 +5,12 @@ management view: how much we sold, where it came from, what people bought and wh
 It was built for the BIDM Section 5, Assignment 3 brief ("Build & Deploy Your Executive
 BI Dashboard").
 
-**Live interactive report:** https://ahmedmostafa1123.github.io/executive-bi-dashboard/
+**Published report:** https://ahmedmostafa1123.github.io/executive-bi-dashboard/ — a static
+snapshot of this analysis built with Plotly. The charts there are interactive (hover for figures,
+zoom and pan, and click a treemap block to drill into the products), but the sidebar filters, the
+period deltas on the KPI cards and the CSV download only exist in the Streamlit app.
 
-**Run the Streamlit app:** `streamlit run app.py` after `pip install -r requirements.txt`.
+**Run the Streamlit app:** `pip install -r requirements.txt` then `streamlit run app.py`.
 
 ## What the dashboard does
 
@@ -46,6 +49,20 @@ and how much of the business is guest checkout versus repeat customers.
 [Online Retail II](https://archive.ics.uci.edu/dataset/502/online+retail+ii) from the UCI Machine
 Learning Repository: every transaction of a UK online gift retailer. I used the
 `Year 2010-2011` sheet, which covers 01 Dec 2010 to 09 Dec 2011.
+
+Source, licence and citation — the dataset is published openly by the UCI Machine Learning
+Repository under the Creative Commons Attribution 4.0 International (CC BY 4.0) licence:
+
+> Chen, D. (2012). Online Retail II [Dataset]. UCI Machine Learning Repository.
+> https://doi.org/10.24432/C5CG6D
+
+Changes I made to it, as the licence requires me to state: I used only the `Year 2010-2011` sheet,
+removed cancellations, non-merchandise lines and rows with a non-positive quantity or price, added
+a `Revenue` column, a guest/registered flag and my own product categories, and saved the result as
+a gzipped CSV. Nothing was added from another source.
+
+The `CustomerID` column is kept as published: these are the retailer's anonymous five-digit customer
+numbers, with no names, addresses, emails or payment details anywhere in the dataset.
 
 Cleaning applied before saving the working file:
 - dropped rows with no invoice, stock code, description or date
